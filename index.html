@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US to UK English Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f4f9;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: none;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .output {
+      background-color: #fff;
+      min-height: 100px;
+      margin-top: 15px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+    mark {
+      background-color: yellow;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🇺🇸 ➝ 🇬🇧 English Converter</h1>
+  <textarea id="usInput" rows="5" placeholder="Enter American English sentence..."></textarea>
+  <button onclick="convertText()">전환</button>
+  <div id="ukOutput" class="output">British English sentence will appear here...</div>
+
+  <script>
+    let dictionary = {};
+
+    // JSON 불러오기
+    fetch("dictionary.json")
+      .then(response => response.json())
+      .then(data => { dictionary = data; })
+      .catch(error => console.error("Error loading dictionary:", error));
+
+    function convertText() {
+      const input = document.getElementById("usInput").value;
+      if (!input.trim()) {
+        document.getElementById("ukOutput").innerHTML = "British English sentence will appear here...";
+        return;
+      }
+
+      let output = input;
+
+      for (const [us, uk] of Object.entries(dictionary)) {
+        const regex = new RegExp("\b" + us + "\b", "gi");
+        output = output.replace(regex, match => {
+          // 대소문자 보존
+          if (match[0] === match[0].toUpperCase()) {
+            if (match === match.toUpperCase()) {
+              return `<mark>${uk.toUpperCase()}</mark>`;
+            }
+            return `<mark>${uk.charAt(0).toUpperCase() + uk.slice(1)}</mark>`;
+          }
+          return `<mark>${uk}</mark>`;
+        });
+      }
+
+      document.getElementById("ukOutput").innerHTML = output;
+    }
+  </script>
+</body>
+</html>
